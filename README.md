@@ -35,10 +35,17 @@ It requires the matching adapter and is incompatible with the older module API i
 3. Open **Extensions → Virtualmin Plans** with server and hosting plan management permissions.
 4. Select a server, review its TLS setting and click **Load plans**. Choose a plan, edit the suggested FOSSBilling name if needed and select **Import plan**.
 
-Import creates a local hosting plan with FOSSBilling's default limits. The original
+Import copies the reported server quota, bandwidth, mailbox and database limits.
+Non-alias servers map to addon domains and alias servers to parked domains, each
+capped by the shared domain limit. Virtualmin does not report separate FTP or
+DNS subdomain counts. Unavailable values are blank on new plans.
+
+Use **Refresh limits** beside an imported plan to update its reported limits.
+This preserves the local name, additional parameters and unreported fields.
+The original
 server ID and remote name are stored as `virtualmin_server_id` and `virtualmin_plan`
 in its additional parameters. Renaming the local plan preserves this association.
-Existing local plans are left untouched. For standard hosting, Virtualmin supplies
+For standard hosting, Virtualmin supplies
 features and limits at creation and when changing packages. The adapter uses
 `virtualmin_plan` when present and otherwise matches the local plan name.
 Select the corresponding Virtualmin server in the product configuration.

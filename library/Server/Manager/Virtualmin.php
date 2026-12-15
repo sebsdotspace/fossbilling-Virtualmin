@@ -64,6 +64,12 @@ class Server_Manager_Virtualmin extends Server_VirtualminManager
      */
     public function listPlans(): array
     {
+        return array_column($this->listPlanDetails(), 'name');
+    }
+
+    /** @return list<array{name: string, values: array}> */
+    public function listPlanDetails(): array
+    {
         if (empty($this->_config['secure'])) {
             throw new Server_Exception('Enable HTTPS on the Virtualmin server before listing plans.');
         }
@@ -116,7 +122,7 @@ class Server_Manager_Virtualmin extends Server_VirtualminManager
             throw new Server_Exception('Invalid Virtualmin plan list response.');
         }
 
-        $names = [];
+        $plans = [];
         foreach ($response['data'] as $row) {
             // The top-level name is the plan ID in multiline output.
             $name = $row['values']['name'] ?? null;
@@ -126,10 +132,10 @@ class Server_Manager_Virtualmin extends Server_VirtualminManager
             if (!is_string($name) || trim($name) === '' || preg_match('/[[:cntrl:]]/', $name)) {
                 throw new Server_Exception('Invalid Virtualmin plan name.');
             }
-            $names[] = $name;
+            $plans[$name] = ['name' => $name, 'values' => $row['values']];
         }
 
-        return array_values(array_unique($names));
+        return array_values($plans);
     }
 
     private function planError(array $response): string

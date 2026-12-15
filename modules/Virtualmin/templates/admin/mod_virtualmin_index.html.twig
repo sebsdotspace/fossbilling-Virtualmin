@@ -80,7 +80,12 @@
                         <p>{{ 'No new plan names are available.'|trans }}</p>
                     {% endif %}
                     {% for plan in plans|filter(plan => plan.local_name is not null) %}
-                        <div class="mt-2">{{ plan.name|e }} &rarr; {{ plan.local_name|e }}</div>
+                        <form class="d-flex align-items-center gap-2 mt-3" method="post" action="{{ 'virtualmin/plan_refresh_limits'|api_url }}" {{ fb_api_form({message: 'Hosting plan limits refreshed'|trans}) }}>
+                            <input type="hidden" name="server_id" value="{{ selected|e }}">
+                            <input type="hidden" name="plan_id" value="{{ plan.local_id|e }}">
+                            <span>{{ plan.name|e }} &rarr; {{ plan.local_name|e }}</span>
+                            <button class="btn btn-outline-primary btn-sm" type="submit">{{ 'Refresh limits'|trans }}</button>
+                        </form>
                     {% endfor %}
                 {% endif %}
             {% endif %}

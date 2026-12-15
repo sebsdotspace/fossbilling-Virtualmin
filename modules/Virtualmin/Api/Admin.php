@@ -53,6 +53,17 @@ class Admin extends AbstractApi
         return $this->planService()->getPlans($this->serverId($data));
     }
 
+    public function plan_refresh_limits(array $data): bool
+    {
+        $service = $this->planService();
+        $id = filter_var($data['plan_id'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+        if ($id === false) {
+            throw new BaseException('Invalid hosting plan ID.');
+        }
+
+        return $service->refreshLimits($this->serverId($data), $id);
+    }
+
     public function plan_import(array $data): int
     {
         $service = $this->planService();
