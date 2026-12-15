@@ -26,7 +26,7 @@ class Server_Manager_Virtualmin extends Server_Manager
         );
     }
 
-    public function getLoginUrl(Server_Account $account = null)
+    public function getLoginUrl(?Server_Account $account = null)
     {
         if ($this->_config['secure']) {
             return 'https://'.$this->_config['host'] . ':' . $this->_config['port'] . '/';
@@ -35,7 +35,7 @@ class Server_Manager_Virtualmin extends Server_Manager
         }
     }
 
-    public function getResellerLoginUrl(Server_Account $account = null)
+    public function getResellerLoginUrl(?Server_Account $account = null)
     {
         return $this->getLoginUrl();
     }
@@ -142,7 +142,7 @@ class Server_Manager_Virtualmin extends Server_Manager
         return true;
     }
 
-    public function changeAccountPassword(Server_Account $a, $newPassword)
+    public function changeAccountPassword(Server_Account $a, string $newPassword)
     {
         if ($a->getReseller()) {
             if (!$this->_changeResellerPassword($a, $this->_encodePassword($newPassword))) {
@@ -157,17 +157,17 @@ class Server_Manager_Virtualmin extends Server_Manager
         return true;
     }
 
-    public function changeAccountUsername(Server_Account $a, $new)
+    public function changeAccountUsername(Server_Account $a, string $new)
     {
         throw new Server_Exception(':type: does not support :action:', [':type:' => 'Virtualmin', ':action:' => __trans('changing the account IP')]);
     }
 
-    public function changeAccountDomain(Server_Account $a, $new)
+    public function changeAccountDomain(Server_Account $a, string $new)
     {
         throw new Server_Exception(':type: does not support :action:', [':type:' => 'Virtualmin', ':action:' => __trans('changing the account IP')]);
     }
 
-    public function changeAccountIp(Server_Account $a, $new)
+    public function changeAccountIp(Server_Account $a, string $new)
     {
         throw new Server_Exception(':type: does not support :action:', [':type:' => 'Virtualmin', ':action:' => __trans('changing the account IP')]);
     }
