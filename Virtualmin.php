@@ -13,21 +13,21 @@
  */
 class Server_Manager_Virtualmin extends Server_Manager
 {
-    public function init()
+    public function init(): void
     {
         if (empty($this->_config['port'])) {
             $this->_config['port'] = 10000;
         }
     }
 
-    public static function getForm()
+    public static function getForm(): array
     {
         return [
             'label' => 'Virtualmin',
         ];
     }
 
-    public function getLoginUrl(?Server_Account $account = null)
+    public function getLoginUrl(?Server_Account $account = null): string
     {
         if ($this->_config['secure']) {
             return 'https://' . $this->_config['host'] . ':' . $this->_config['port'] . '/';
@@ -41,7 +41,7 @@ class Server_Manager_Virtualmin extends Server_Manager
         return $this->getLoginUrl();
     }
 
-    public function testConnection()
+    public function testConnection(): bool
     {
         $result = $this->_makeRequest('list-commands');
 
@@ -59,7 +59,7 @@ class Server_Manager_Virtualmin extends Server_Manager
         return $a;
     }
 
-    public function createAccount(Server_Account $a)
+    public function createAccount(Server_Account $a): bool
     {
         try {
             if ($a->getReseller()) {
@@ -82,7 +82,7 @@ class Server_Manager_Virtualmin extends Server_Manager
         return true;
     }
 
-    public function suspendAccount(Server_Account $a)
+    public function suspendAccount(Server_Account $a): bool
     {
         if ($a->getReseller()) {
             throw new Server_Exception('Virtualmin can\'t suspend/unsuspend reseller\'s account');
@@ -103,7 +103,7 @@ class Server_Manager_Virtualmin extends Server_Manager
         return $this->_unsuspendUser($a);
     }
 
-    public function cancelAccount(Server_Account $a)
+    public function cancelAccount(Server_Account $a): bool
     {
         if ($a->getReseller()) {
             if (!$this->_cancelReseller($a)) {
@@ -118,7 +118,7 @@ class Server_Manager_Virtualmin extends Server_Manager
         return true;
     }
 
-    public function changeAccountPackage(Server_Account $a, Server_Package $p)
+    public function changeAccountPackage(Server_Account $a, Server_Package $p): bool
     {
         if ($a->getReseller()) {
             if (!$this->_modifyReseller($a)) {
@@ -139,7 +139,7 @@ class Server_Manager_Virtualmin extends Server_Manager
         return true;
     }
 
-    public function changeAccountPassword(Server_Account $a, string $newPassword)
+    public function changeAccountPassword(Server_Account $a, string $newPassword): bool
     {
         if ($a->getReseller()) {
             if (!$this->_changeResellerPassword($a, $this->_encodePassword($newPassword))) {
@@ -154,17 +154,17 @@ class Server_Manager_Virtualmin extends Server_Manager
         return true;
     }
 
-    public function changeAccountUsername(Server_Account $a, string $new)
+    public function changeAccountUsername(Server_Account $a, string $new): never
     {
         throw new Server_Exception(':type: does not support :action:', [':type:' => 'Virtualmin', ':action:' => __trans('changing the account IP')]);
     }
 
-    public function changeAccountDomain(Server_Account $a, string $new)
+    public function changeAccountDomain(Server_Account $a, string $new): never
     {
         throw new Server_Exception(':type: does not support :action:', [':type:' => 'Virtualmin', ':action:' => __trans('changing the account IP')]);
     }
 
-    public function changeAccountIp(Server_Account $a, string $new)
+    public function changeAccountIp(Server_Account $a, string $new): never
     {
         throw new Server_Exception(':type: does not support :action:', [':type:' => 'Virtualmin', ':action:' => __trans('changing the account IP')]);
     }
@@ -210,10 +210,8 @@ class Server_Manager_Virtualmin extends Server_Manager
 
     /**
      * Forms server url.
-     *
-     * @return string
      */
-    private function _getUrl()
+    private function _getUrl(): string
     {
         $url = (isset($this->_config['secure']) && $this->_config['secure']) ? 'https://' : 'http://';
         $url .= $this->_config['host'] . ':' . $this->_config['port'] . '/virtual-server/remote.cgi';
@@ -224,11 +222,9 @@ class Server_Manager_Virtualmin extends Server_Manager
     /**
      * Creates reseller.
      *
-     * @return bool
-     *
      * @throws Server_Exception
      */
-    private function _createReseller(Server_Account $a)
+    private function _createReseller(Server_Account $a): bool
     {
         if (!$this->_checkCommand('create-reseller')) {
             throw new Server_Exception('Create reseller command is only available in Virtualmin PRO version');
@@ -292,10 +288,8 @@ class Server_Manager_Virtualmin extends Server_Manager
      * Checks if command is available.
      *
      * @param string $command
-     *
-     * @return bool
      */
-    private function _checkCommand($command)
+    private function _checkCommand($command): bool
     {
         $commands = $this->_getCommands();
 
@@ -313,7 +307,7 @@ class Server_Manager_Virtualmin extends Server_Manager
      *
      * @returns boolean
      */
-    private function _createUser(Server_Account $a)
+    private function _createUser(Server_Account $a): bool
     {
         $p = $a->getPackage();
         $client = $a->getClient();
@@ -365,11 +359,9 @@ class Server_Manager_Virtualmin extends Server_Manager
     /**
      * Suspends user's account.
      *
-     * @return bool
-     *
      * @throws Server_Exception
      */
-    private function _suspendUser(Server_Account $a)
+    private function _suspendUser(Server_Account $a): bool
     {
         $params = [
             'domain' => $a->getDomain(),
@@ -409,11 +401,9 @@ class Server_Manager_Virtualmin extends Server_Manager
     /**
      * Changes user's password.
      *
-     * @return bool
-     *
      * @throws Server_Exception
      */
-    private function _changeUserPassword(Server_Account $a, $newPassword)
+    private function _changeUserPassword(Server_Account $a, $newPassword): bool
     {
         $params = [
             'domain' => $a->getDomain(),
@@ -433,11 +423,9 @@ class Server_Manager_Virtualmin extends Server_Manager
     /**
      * Cancels user's account.
      *
-     * @return bool
-     *
      * @throws Server_Exception
      */
-    private function _cancelUser(Server_Account $a)
+    private function _cancelUser(Server_Account $a): bool
     {
         $params = [
             'domain' => $a->getDomain(),
@@ -456,11 +444,9 @@ class Server_Manager_Virtualmin extends Server_Manager
     /**
      * Modifies domain.
      *
-     * @return bool
-     *
      * @throws Server_Exception
      */
-    private function _modifyDomain(Server_Account $a)
+    private function _modifyDomain(Server_Account $a): bool
     {
         $p = $a->getPackage();
         $client = $a->getClient();
@@ -486,11 +472,9 @@ class Server_Manager_Virtualmin extends Server_Manager
     /**
      * Enables features for user.
      *
-     * @return bool
-     *
      * @throws Server_Exception
      */
-    private function _enableFeatures(Server_Account $a)
+    private function _enableFeatures(Server_Account $a): bool
     {
         $p = $a->getPackage();
         $params = [
@@ -520,11 +504,9 @@ class Server_Manager_Virtualmin extends Server_Manager
     /**
      * Disable not needed features for user.
      *
-     * @return bool
-     *
      * @throws Server_Exception
      */
-    private function _disableFeatures(Server_Account $a)
+    private function _disableFeatures(Server_Account $a): bool
     {
         $p = $a->getPackage();
         $params = [
@@ -551,7 +533,7 @@ class Server_Manager_Virtualmin extends Server_Manager
         throw new Server_Exception('Failed to :action: on the :type: server, check the error logs for further details', $placeholders);
     }
 
-    private function _cancelReseller(Server_Account $a)
+    private function _cancelReseller(Server_Account $a): bool
     {
         if (!$this->_checkCommand('create-reseller')) {
             throw new Server_Exception('Cancel reseller command only available in Virtualmin PRO version');
@@ -569,10 +551,10 @@ class Server_Manager_Virtualmin extends Server_Manager
         throw new Server_Exception('Failed to delete reseller');
     }
 
-    private function _changeResellerPassword(Server_Account $a, $newPassword)
+    private function _changeResellerPassword(Server_Account $a, $newPassword): bool
     {
         if (!$this->_checkCommand('modify-reseller')) {
-            throw new Server_Exception('Modify reseller comand is only available in Virtualmin PRO version');
+            throw new Server_Exception('Modify reseller command is only available in Virtualmin PRO version');
         }
         $params = [
             'name' => $a->getUsername(),
@@ -588,7 +570,7 @@ class Server_Manager_Virtualmin extends Server_Manager
         throw new Server_Exception('Failed to change reseller\'s password');
     }
 
-    private function _modifyReseller(Server_Account $a)
+    private function _modifyReseller(Server_Account $a): bool
     {
         if (!$this->_checkCommand('modify-reseller')) {
             throw new Server_Exception('Modify reseller command is only available in Virtualmin PRO version');
@@ -639,7 +621,7 @@ class Server_Manager_Virtualmin extends Server_Manager
     }
 
     /**
-     * Remove all special chars, this will need to be revisted.
+     * Remove all special chars, this will need to be revisited.
      */
     private function _encodePassword($password): string
     {
