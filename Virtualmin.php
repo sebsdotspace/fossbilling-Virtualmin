@@ -36,7 +36,7 @@ class Server_Manager_Virtualmin extends Server_Manager
         return 'http://' . $this->_config['host'] . ':' . $this->_config['port'] . '/';
     }
 
-    public function getResellerLoginUrl(?Server_Account $account = null)
+    public function getResellerLoginUrl(?Server_Account $account = null): string
     {
         return $this->getLoginUrl();
     }
