@@ -13,3 +13,8 @@ functions and report issues in this repository.
 
 Copy `Virtualmin.php` to
 `src/library/Server/Manager/Virtualmin.php` in your FOSSBilling installation.
+
+## Acknowledgements
+
+This module continues the work of the original FOSSBilling Virtualmin server manager, based on the now-archived [NerdByte Labs fork](https://github.com/NerdByte-Labs/Virtualmin).
+Thanks to the original authors and everyone who contributed to both projects.
