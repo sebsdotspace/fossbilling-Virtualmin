@@ -198,7 +198,6 @@ class Server_Manager_Virtualmin extends Server_Manager
         curl_setopt($ch, CURLOPT_HTTPAUTH, CURLAUTH_BASIC);
         curl_setopt($ch, CURLOPT_USERPWD, "$username:$password");
         $result = curl_exec($ch);
-        curl_close($ch);
 
         $json = json_decode($result, true);
 
