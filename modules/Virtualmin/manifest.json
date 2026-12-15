@@ -1,0 +1,19 @@
+{
+    "manifest_version": 1,
+    "type": "module",
+    "id": "virtualmin",
+    "name": "Virtualmin Plan Import",
+    "version": "0.1.0",
+    "description": "Import Virtualmin account plan names into FOSSBilling hosting plans.",
+    "author": {
+        "name": "Seb's Space",
+        "url": "https://sebs.space/"
+    },
+    "license": "Apache-2.0",
+    "requires": {
+        "php": ">=8.3",
+        "modules": {
+            "servicehosting": "*"
+        }
+    }
+}

@@ -1,0 +1,89 @@
+{% extends 'layout_default.html.twig' %}
+{% block meta_title %}{{ 'Virtualmin Plans'|trans }}{% endblock %}
+
+{% block content %}
+    <div class="card">
+        <div class="card-header">
+            <h2 class="card-title">{{ 'Virtualmin Plans'|trans }}</h2>
+        </div>
+        <div class="card-body">
+            <p>{{ 'Virtualmin applies the selected plan’s features and limits. The local FOSSBilling name can be different.'|trans }}</p>
+            {% if servers is empty %}
+                <p>{{ 'Configure an active Virtualmin server first.'|trans }}</p>
+            {% else %}
+                <form id="virtualmin-server" method="get" action="{{ 'virtualmin'|url }}" class="mb-3">
+                    <label for="server" class="form-label">{{ 'Server'|trans }}</label>
+                    <div class="input-group">
+                        <select class="form-select" id="server" name="server_id" required>
+                            {% for id, label in servers %}
+                                <option value="{{ id }}"{% if selected == id %} selected{% endif %}>{{ label|e }}</option>
+                            {% endfor %}
+                        </select>
+                        <noscript><button class="btn btn-secondary" type="submit">{{ 'Select server'|trans }}</button></noscript>
+                    </div>
+                </form>
+                <script>
+                    document.getElementById('server').addEventListener('change', event => {
+                        event.target.form.requestSubmit();
+                    });
+                </script>
+                {% if selected is not empty %}
+                    <form class="mb-3" method="post" action="{{ 'virtualmin/tls_mode_update'|api_url }}" {{ fb_api_form({redirect: 'virtualmin'|url ~ '?server_id=' ~ selected}) }}>
+                        <input type="hidden" name="server_id" value="{{ selected|e }}">
+                        <label class="form-label" for="tls-mode">{{ 'TLS verification for'|trans }} {{ servers[selected]|e }}</label>
+                        <div class="input-group">
+                            <select class="form-select" id="tls-mode" name="mode">
+                                <option value="strict"{% if tls_mode == 'strict' %} selected{% endif %}>{{ 'Strict (recommended)'|trans }}</option>
+                                <option value="accept_any"{% if tls_mode == 'accept_any' %} selected{% endif %}>{{ 'Accept any certificate, including expired and self-signed'|trans }}</option>
+                            </select>
+                            <button class="btn btn-outline-primary" type="submit">{{ 'Save TLS setting'|trans }}</button>
+                        </div>
+                        <div class="alert alert-warning mt-2" id="tls-warning" role="alert"{% if tls_mode == 'strict' %} hidden{% endif %}>
+                            {{ 'Accepting any certificate disables identity and hostname checks for all Virtualmin HTTPS requests to this server. An impersonator could receive the API password and account data.'|trans }}
+                        </div>
+                    </form>
+                    <button class="btn btn-primary mb-3" type="submit" form="virtualmin-server" id="load-plans" name="load" value="1">{{ 'Load plans'|trans }}</button>
+                    <script>
+                        document.getElementById('tls-mode').addEventListener('change', event => {
+                            document.getElementById('load-plans').disabled = !event.target.selectedOptions[0].defaultSelected;
+                            document.getElementById('tls-warning').hidden = event.target.value !== 'accept_any';
+                        });
+                    </script>
+                {% endif %}
+                {% if plan_error %}
+                    <div class="alert alert-danger" role="alert">{{ plan_error|e }}</div>
+                {% elseif plans_loaded %}
+                    {% set available = plans|filter(plan => plan.local_name is null) %}
+                    {% if available is not empty %}
+                        <form method="post" action="{{ 'virtualmin/plan_import'|api_url }}" {{ fb_api_form({reload: true}) }}>
+                            <input type="hidden" name="server_id" value="{{ selected|e }}">
+                            <label for="plan" class="form-label">{{ 'Available plans'|trans }}</label>
+                            <div class="input-group">
+                                <select class="form-select" id="plan" name="remote_name" required>
+                                    {% for plan in available %}
+                                        <option value="{{ plan.name|e }}">{{ plan.name|e }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <label for="local-plan-name" class="form-label mt-3">{{ 'FOSSBilling plan name'|trans }}</label>
+                            <div class="input-group">
+                                <input type="text" class="form-control" name="name" id="local-plan-name" value="{{ (available|first).name|e }}" required maxlength="255">
+                                <button type="submit" class="btn btn-primary">{{ 'Import plan'|trans }}</button>
+                            </div>
+                        </form>
+                        <script>
+                            document.getElementById('plan').addEventListener('change', event => {
+                                document.getElementById('local-plan-name').value = event.target.value;
+                            });
+                        </script>
+                    {% else %}
+                        <p>{{ 'No new plan names are available.'|trans }}</p>
+                    {% endif %}
+                    {% for plan in plans|filter(plan => plan.local_name is not null) %}
+                        <div class="mt-2">{{ plan.name|e }} &rarr; {{ plan.local_name|e }}</div>
+                    {% endfor %}
+                {% endif %}
+            {% endif %}
+        </div>
+    </div>
+{% endblock %}
