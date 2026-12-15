@@ -8,7 +8,6 @@
  * @copyright FOSSBilling (https://www.fossbilling.org)
  * @license http://www.apache.org/licenses/LICENSE-2.0 Apache-2.0
  */
-
 if (interface_exists(Server_ProvisioningCheckpointInterface::class)) {
     abstract class Server_VirtualminManager extends Server_Manager implements Server_ProvisioningCheckpointInterface
     {
@@ -229,7 +228,7 @@ class Server_Manager_Virtualmin extends Server_VirtualminManager
 
         $file = defined('CURLINFO_CAINFO') ? curl_getinfo($request, CURLINFO_CAINFO) : null;
         $file = ini_get('curl.cainfo') ?: ($file ?: openssl_get_cert_locations()['default_cert_file']);
-        if (!is_string($file) || !is_readable($file)) {
+        if (!is_readable($file)) {
             return null;
         }
 
@@ -335,7 +334,7 @@ class Server_Manager_Virtualmin extends Server_VirtualminManager
 
     public static function supportsResumableAccountCreation(): bool
     {
-        return is_subclass_of(static::class, Server_ProvisioningCheckpointInterface::class);
+        return interface_exists(Server_ProvisioningCheckpointInterface::class);
     }
 
     public function prepareAccountCreation(Server_Account $account): bool

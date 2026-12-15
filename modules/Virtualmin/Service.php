@@ -80,7 +80,7 @@ class Service implements InjectionAwareInterface
     private function manager(int $serverId): \Server_Manager_Virtualmin
     {
         $manager = $this->hosting()->getServerManager($this->server($serverId));
-        if (!$manager instanceof \Server_Manager_Virtualmin || !method_exists($manager, 'listPlanDetails')) {
+        if (!is_callable([$manager, 'listPlanDetails']) || !$manager instanceof \Server_Manager_Virtualmin) {
             throw new BaseException('Install the matching Virtualmin server manager before importing plans.');
         }
 

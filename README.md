@@ -1,13 +1,14 @@
 # FOSSBilling-Virtualmin Server Manager
 
-> Last tested with FOSSBilling v0.6.22. Compatibility with v0.8.9 has not been
-> verified through an integration test.
+> Tested only with FOSSBilling v8.9.0.
 
 ## Development status
 
-This module is in an early testing and evaluation phase and is not ready for
-production use. Testers familiar with Virtualmin are welcome to validate its
-functions and report issues in this repository.
+This server manager is under active development and testing. Production readiness
+has not yet been established.
+
+Bug reports and feedback are welcome. Please report any issues through the
+GitHub issue tracker.
 
 ## Installation (testing only)
 
@@ -27,8 +28,7 @@ not prove ownership.
 
 ## Optional plan import
 
-The admin module targets the Doctrine-based FOSSBilling development branch.
-It requires the matching adapter and is incompatible with the older module API in 0.8.9.
+The optional admin module requires the matching Virtualmin server manager.
 
 1. Copy `modules/Virtualmin` to `src/modules/Virtualmin` and activate the extension.
 2. Configure an active Virtualmin server with HTTPS.
